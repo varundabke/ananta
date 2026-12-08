@@ -1,0 +1,20 @@
+name: Ananta Automated Signal Sync
+
+on:
+  schedule:
+    # Free automated ingestion every 4 hours (supplements Vercel Hobby daily cron)
+    - cron: "0 */4 * * *"
+  workflow_dispatch:
+
+jobs:
+  sync-signals:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Ananta /api/cron/ingest
+        run: |
+          if [ -z "${{ secrets.ANANTA_APP_URL }}" ]; then
+            echo "Set ANANTA_APP_URL and CRON_SECRET in GitHub repo secrets to enable automated sync."
+            exit 0
+          fi
+          curl -fsS -X GET "${{ secrets.ANANTA_APP_URL }}/api/cron/ingest" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}"
